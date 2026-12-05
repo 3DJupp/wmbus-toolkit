@@ -122,6 +122,29 @@ the combined file, and must reject a wrong key):
 
     wmbus-keycheck --selftest --keyfile candidates.txt
 
+## Keyless frame audit
+
+Run this read-only diagnostic before any key checks:
+
+    wmbus-audit --csv telegrams.csv
+    # or from a source checkout:
+    python3 wmbus-audit.py --csv telegrams.csv
+
+The JSON report includes only rows explicitly marked `mine=1`, grouped by
+link-layer address and configured meter identity. It reclassifies CI 72/7A
+from the raw transport configuration word (five mode bits), checks the
+CRC-stripped frame length and reports the encrypted and clear byte counts
+separately according to OMS Volume 2 v5.0.1, section 7.2.4.3. CI 78 is reported
+as a vendor layout, not assumed to be a validated encrypted frame. Other
+layouts and invalid lengths/configurations are reported separately.
+
+This audit does not decrypt, recover keys, authenticate frames or interpret
+clear suffixes as measurement records. The JSON contains meter identifiers;
+keep reports local. Run its synthetic regression tests with:
+
+    python3 -m unittest discover -s tests -p test_audit.py
+
+
 ## Decoder validation (test vectors)
 
 `tests/run_vectors.py` checks `wmbuslib.decrypt_frame` against a corpus of
