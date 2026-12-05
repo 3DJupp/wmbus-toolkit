@@ -10,7 +10,7 @@ set -e
 
 DEST=/opt/wmbus-toolkit
 SRC="$(cd "$(dirname "$0")" && pwd)"
-FILES="wmbuslib.py wmbus-audit.py wmbus-collect.py wmbus-keygen.py wmbus-keycheck.py meters.conf.example README.md"
+FILES="wmbuslib.py wmbus-audit.py wmbus-plain.py wmbus-collect.py wmbus-keygen.py wmbus-keycheck.py meters.conf.example README.md"
 
 if [ "$EUID" -ne 0 ]; then
   echo "Please run as root (sudo bash install.sh)"
@@ -38,7 +38,7 @@ if [ ! -f "$DEST/meters.conf" ]; then
   echo "Template copied to $DEST/meters.conf - please edit."
 fi
 
-for tool in wmbus-audit wmbus-collect wmbus-keygen wmbus-keycheck; do
+for tool in wmbus-audit wmbus-plain wmbus-collect wmbus-keygen wmbus-keycheck; do
   chmod +x "$DEST/$tool.py"
   ln -sf "$DEST/$tool.py" "/usr/local/bin/$tool"
 done
@@ -50,4 +50,4 @@ if [ -f "$DEST/tests/run_vectors.py" ]; then
 fi
 
 echo "Installed to $DEST"
-echo "Commands: wmbus-audit, wmbus-collect, wmbus-keygen, wmbus-keycheck, wmbus-vectors"
+echo "Commands: wmbus-audit, wmbus-plain, wmbus-collect, wmbus-keygen, wmbus-keycheck, wmbus-vectors"
