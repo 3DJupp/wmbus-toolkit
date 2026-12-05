@@ -122,6 +122,52 @@ the combined file, and must reject a wrong key):
 
     wmbus-keycheck --selftest --keyfile candidates.txt
 
+## Keyless frame audit
+
+Run this read-only diagnostic before any key checks:
+
+    wmbus-audit --csv telegrams.csv
+    # or from a source checkout:
+    python3 wmbus-audit.py --csv telegrams.csv
+
+The JSON report includes only rows explicitly marked `mine=1`, grouped by
+link-layer address and configured meter identity. It reclassifies CI 72/7A
+from the raw transport configuration word (five mode bits), checks the
+CRC-stripped frame length and reports the encrypted and clear byte counts
+separately according to OMS Volume 2 v5.0.1, section 7.2.4.3. CI 78 is reported
+as a vendor layout, not assumed to be a validated encrypted frame. Other
+layouts and invalid lengths/configurations are reported separately.
+
+This audit does not decrypt, recover keys, authenticate frames or interpret
+clear suffixes as measurement records. The JSON contains meter identifiers;
+keep reports local. Run its synthetic regression tests with:
+
+    python3 -m unittest discover -s tests -p test_audit.py
+
+
+## Plaintext record export
+
+    python3 wmbus-plain.py --csv telegrams.csv > plain.jsonl
+    # installed command: wmbus-plain --csv telegrams.csv
+
+Processes only `mine=1` rows and unencrypted standard CI 72/7A TPL frames.
+Emits JSONL with parser status, DIF/DIFE/VIF/VIFE, record offsets, storage,
+tariff, subunit, function, data length and supported values. Unsupported
+extensions remain opaque; variable-length records with LVAR 00-BF are
+length-checked, other LVAR types stop explicitly. Numeric values are decimal
+strings for precision. Type F time-point decoding distinguishes invalid time
+from summer time (year interpreted relative to 2000, no timezone inferred).
+FD0C model/version and common integer energy/volume/power/flow records are
+supported. See https://m-bus.com/documentation-wired/08-appendix and
+https://support.elvaco.com/hc/en-us/articles/32580743928477-Operation.
+This is not a complete EN 13757 decoder and does not decrypt captured frames.
+The synthetic AES round-trip test verifies equivalence at the record decoder
+boundary, not the existing production cryptographic path. Public vectors
+continue to test that path separately. Keep exports local (meter identities
+and device data).
+
+    python3 -m unittest discover -s tests -p 'test_*.py' -v
+
 ## Decoder validation (test vectors)
 
 `tests/run_vectors.py` checks `wmbuslib.decrypt_frame` against a corpus of
