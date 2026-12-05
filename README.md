@@ -145,6 +145,29 @@ keep reports local. Run its synthetic regression tests with:
     python3 -m unittest discover -s tests -p test_audit.py
 
 
+## Plaintext record export
+
+    python3 wmbus-plain.py --csv telegrams.csv > plain.jsonl
+    # installed command: wmbus-plain --csv telegrams.csv
+
+Processes only `mine=1` rows and unencrypted standard CI 72/7A TPL frames.
+Emits JSONL with parser status, DIF/DIFE/VIF/VIFE, record offsets, storage,
+tariff, subunit, function, data length and supported values. Unsupported
+extensions remain opaque; variable-length records with LVAR 00-BF are
+length-checked, other LVAR types stop explicitly. Numeric values are decimal
+strings for precision. Type F time-point decoding distinguishes invalid time
+from summer time (year interpreted relative to 2000, no timezone inferred).
+FD0C model/version and common integer energy/volume/power/flow records are
+supported. See https://m-bus.com/documentation-wired/08-appendix and
+https://support.elvaco.com/hc/en-us/articles/32580743928477-Operation.
+This is not a complete EN 13757 decoder and does not decrypt captured frames.
+The synthetic AES round-trip test verifies equivalence at the record decoder
+boundary, not the existing production cryptographic path. Public vectors
+continue to test that path separately. Keep exports local (meter identities
+and device data).
+
+    python3 -m unittest discover -s tests -p 'test_*.py' -v
+
 ## Decoder validation (test vectors)
 
 `tests/run_vectors.py` checks `wmbuslib.decrypt_frame` against a corpus of
